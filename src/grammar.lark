@@ -1,0 +1,21 @@
+start: declaration* value
+declaration: "var" NAME value
+?value: HEX -> number
+      | STRING -> string
+      | array | dictionary | expression
+array: "{" [value ("," value)* ","?] "}"
+dictionary: "dict" "(" [pair ("," pair)* ","?] ")"
+pair: NAME "=" value
+expression: "^[" operation "]"
+?operation: "+" operand operand -> add
+          | "-" operand operand -> subtract
+          | "len" operand -> length
+          | "ord" operand -> ordinal
+?operand: value | NAME -> reference | DECIMAL -> decimal
+HEX: /0[xX][0-9a-fA-F]+/
+DECIMAL: /[0-9]+/
+NAME: /[a-z]+/
+%import common.ESCAPED_STRING -> STRING
+%import common.WS
+%ignore WS
+%ignore /#[^\n]*/
